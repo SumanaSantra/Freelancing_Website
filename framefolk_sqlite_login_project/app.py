@@ -144,10 +144,10 @@ def save_profile():
         row[back]=val if val != '' else None
     row['username'] = str(row.get('username') or user.get('username') or '').lstrip('@')
     try:
-        resp=request.post(f'{SUPABASE_URL}/rest/v1/profiles?on_conflict=user_id',headers=sb_headers(token,'resolution=merge-duplicates,return=representation'),json=row,timeout=20)
+        resp=requests.post(f'{SUPABASE_URL}/rest/v1/profiles?on_conflict=user_id',headers=sb_headers(token,'resolution=merge-duplicates,return=representation'),json=row,timeout=20)
     except requests.RequestException as e: return jsonify(error=f'Could not reach Supabase: {e}'), 502
     if not resp.ok: return jsonify(error=sb_error(resp)), resp.status_code
-    return jsonify(ok=True), 200
+    return jsonify(ok=True, profile=(resp.json()[0] if resp.content and isinstance(resp.json(), list) and resp.json() else None)), 200
 
 @app.delete('/api/profiles/<profile_id>')
 def delete_profile(profile_id):
